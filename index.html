@@ -142,7 +142,7 @@ const KATAKANA_DATA = HIRAGANA_DATA.map(item => {
   return { ...item, k: kanaMap[item.k] || item.k };
 });
 
-const STORE_KEY = "kanjiflow_v11";
+const STORE_KEY = "kanjiflow_v12";
 let state = load();
 let currentTab = "home";
 let currentDetailIndex = null;
@@ -265,12 +265,12 @@ function renderDecks() {
   `;
   document.querySelectorAll("[data-i]").forEach(b => { b.onclick = () => { currentDetailIndex = Number(b.dataset.i); activeCardTab = "strokes"; currentTab = "detail"; render(); }; });
 }
+
 function renderDetail() {
   const deck = getDeck();
   const k = deck[currentDetailIndex];
   
   let strokeSvgUrl = "";
-  // Solo los Kanjis tienen trazos en KanjiVG
   if (currentMode === "kanji") {
     const unicodeHex = k.k.charCodeAt(0).toString(16).padStart(5, '0');
     strokeSvgUrl = `https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/${unicodeHex}.svg`;
@@ -301,7 +301,6 @@ function renderDetail() {
     `;
   }
 
-  // Generar la hoja de práctica completa (36 celdas)
   let practiceGridHtml = '';
   for (let i = 0; i < 36; i++) {
     let ghost = i < 3 ? `<span class="ghost-kanji">${k.k}</span>` : '';
@@ -364,7 +363,6 @@ function renderDetail() {
       }).catch(err => { container.innerHTML = '<div style="color: #9ca3af; text-align: center; padding-top: 70px;">Error</div>'; });
     }
 
-    // Lógica de los mini-recuadros acumulativos
     const thumbContainer = document.getElementById("strokeThumbnails");
     fetch(strokeSvgUrl).then(res => res.text()).then(svgText => {
       const parser = new DOMParser();
@@ -380,8 +378,69 @@ function renderDetail() {
         if (index === 0) box.classList.add('active');
 
         const num = document.createElement('span');
-        num.textContent = index +
+        num.textContent = index + 1;
+        box.appendChild(num);
 
+        const svgClone = doc.querySelector('svg').cloneNode(true);
+        const clonedPaths = Array.from(svgClone.querySelectorAll('path'));
 
+        clonedPaths.forEach((p, pIndex) => {
+          if (pIndex < index) p.classList.add('stroke-past');
+          else if (pIndex === index) p.classList.add('stroke-current');
+          else p.classList.add('stroke-future');
+          p.removeAttribute('style'); 
+        });
 
-  
+        box.appendChild(svgClone);
+        thumbContainer.appendChild(box);
+      });
+    }).catch(err => {});
+  }
+}
+
+function renderTools() {
+  screen.innerHTML = `
+    <h2 style="margin:8px 0 24px; font-size: 24px;">Tools</h2>
+    <div class="card">
+      <div style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">Romaji to Kana</div>
+      <input type="text" id="romajiInput" style="width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; margin-bottom: 12px; outline: none;" placeholder="e.g. konnichiwa" />
+      <div style="display: flex; gap: 10px;">
+        <button class="btn" id="toHiraBtn">Hiragana</button>
+        <button class="btn secondary" id="toKataBtn">Katakana</button>
+      </div>
+      <div id="toolResult" style="margin-top: 20px; font-size: 32px; font-family: 'Noto Sans JP', sans-serif; text-align: center; min-height: 48px;"></div>
+    </div>
+  `;
+
+  const romajiMap = { 'a':'あ','i':'い','u':'う','e':'え','o':'お','ka':'か','ki':'き','ku':'く','ke':'け','ko':'こ','sa':'さ','shi':'し','su':'す','se':'せ','so':'そ','ta':'た','chi':'ち','tsu':'つ','te':'て','to':'と','na':'な','ni':'に','nu':'ぬ','ne':'ね','no':'の','ha':'は','hi':'ひ','fu':'ふ','he':'へ','ho':'ほ','ma':'ま','mi':'み','mu':'む','me':'め','mo':'も','ya':'や','yu':'ゆ','yo':'よ','ra':'ら','ri':'り','ru':'る','re':'れ','ro':'ろ','wa':'わ','wo':'を','n':'ん' };
+  function convert(text) {
+    let res = text.toLowerCase();
+    if (res === 'konnichiwa') return 'こんにちは'; if (res === 'arigatou') return 'ありがとう';
+    const keys = Object.keys(romajiMap).sort((a, b) => b.length - a.length);
+    let out = ''; let i = 0;
+    while (i < res.length) {
+      let matched = false;
+      for (let k of keys) { if (res.substr(i, k.length) === k) { out += romajiMap[k]; i += k.length; matched = true; break; } }
+      if (!matched) { out += res[i]; i++; }
+    }
+    return out;
+  }
+  function toKatakana(str) { return str.replace(/[\u3041-\u3096]/g, m => String.fromCharCode(m.charCodeAt(0) + 0x60)); }
+
+  const input = document.getElementById("romajiInput");
+  const result = document.getElementById("toolResult");
+  document.getElementById("toHiraBtn").onclick = () => { result.textContent = convert(input.value); };
+  document.getElementById("toKataBtn").onclick = () => { result.textContent = toKatakana(convert(input.value)); };
+}
+
+nav.addEventListener("click", e => {
+  const btn = e.target.closest("button[data-tab]");
+  if (!btn) return;
+  currentTab = btn.dataset.tab;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
