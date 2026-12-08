@@ -142,7 +142,7 @@ const KATAKANA_DATA = HIRAGANA_DATA.map(item => {
   return { ...item, k: kanaMap[item.k] || item.k };
 });
 
-const STORE_KEY = "kanjiflow_v10";
+const STORE_KEY = "kanjiflow_v11";
 let state = load();
 let currentTab = "home";
 let currentDetailIndex = null;
@@ -265,12 +265,12 @@ function renderDecks() {
   `;
   document.querySelectorAll("[data-i]").forEach(b => { b.onclick = () => { currentDetailIndex = Number(b.dataset.i); activeCardTab = "strokes"; currentTab = "detail"; render(); }; });
 }
-
 function renderDetail() {
   const deck = getDeck();
   const k = deck[currentDetailIndex];
   
   let strokeSvgUrl = "";
+  // Solo los Kanjis tienen trazos en KanjiVG
   if (currentMode === "kanji") {
     const unicodeHex = k.k.charCodeAt(0).toString(16).padStart(5, '0');
     strokeSvgUrl = `https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/${unicodeHex}.svg`;
@@ -288,10 +288,8 @@ function renderDetail() {
     `;
   } else if (activeCardTab === "practice") {
     viewContent = `
-      <div class="kana-view active" id="viewPractice">
-        <div class="practice-view">
-          ${Array(4).fill(0).map(() => `<div class="practice-cell"><span class="ghost-kanji">${k.k}</span></div>`).join("")}
-        </div>
+      <div class="kana-view active" id="viewPractice" style="display:flex; align-items:center; justify-content:center; height:100%; text-align:center; color:#9ca3af; font-size:14px;">
+        👇 Mira la hoja de práctica de abajo 👇
       </div>
     `;
   } else if (activeCardTab === "copy") {
@@ -382,7 +380,8 @@ function renderDetail() {
         if (index === 0) box.classList.add('active');
 
         const num = document.createElement('span');
-        num.textContent = index + 1;
-        box.appendChild(num);
+        num.textContent = index +
 
-        const svgClone = doc.querySelector
+
+
+  
