@@ -3,76 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KanjiFlow — Draft</title>
+<meta name="theme-color" content="#4f46e5">
+<title>KanjiFlow</title>
 <style>
   :root {
-    --bg: #faf9f7;
-    --card: #ffffff;
-    --text: #1f2328;
-    --muted: #6b7280;
-    --accent: #4f46e5;
-    --green: #16a34a;
-    --amber: #d97706;
-    --red: #dc2626;
-    --blue: #2563eb;
-    --border: #e5e7eb;
+    --bg: #faf9f7; --card: #ffffff; --text: #1f2328; --muted: #6b7280;
+    --accent: #4f46e5; --green: #16a34a; --amber: #d97706;
+    --red: #dc2626; --blue: #2563eb; --border: #e5e7eb;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    display: flex;
-    justify-content: center;
-  }
-  #app {
-    width: 100%;
-    max-width: 480px;          /* phone width on desktop */
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-  }
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    font-weight: 600;
-  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
+  #app { width: 100%; max-width: 480px; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; font-weight: 600; }
   .streak { color: var(--amber); font-size: 14px; }
   main { flex: 1; padding: 0 20px 90px; }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 16px;
-  }
-  .btn {
-    display: block;
-    width: 100%;
-    padding: 16px;
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    background: var(--accent);
-    color: white;
-  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  .btn { display: block; width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; background: var(--accent); color: white; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn.secondary { background: #f3f4f6; color: var(--text); }
   .btn:active { transform: scale(0.98); }
-
-  /* Review card */
-  .kanji-big {
-    font-size: 110px;
-    line-height: 1.1;
-    text-align: center;
-    padding: 30px 0;
-    font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
-  }
+  .kanji-big { font-size: 110px; line-height: 1.1; text-align: center; padding: 30px 0; font-family: "Noto Sans JP", sans-serif; }
   .prompt { text-align: center; color: var(--muted); margin-bottom: 16px; }
   .answer { display: none; }
   .answer.show { display: block; }
@@ -81,54 +32,17 @@
   .answer-label { color: var(--muted); }
   .ratings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
   .ratings button { padding: 14px 4px; border: none; border-radius: 10px; color: white; font-weight: 600; font-size: 13px; cursor: pointer; }
-  .r-again { background: var(--red); }
-  .r-hard  { background: var(--amber); }
-  .r-good  { background: var(--green); }
-  .r-easy  { background: var(--blue); }
-
-  /* Progress bar */
+  .r-again { background: var(--red); } .r-hard { background: var(--amber); }
+  .r-good { background: var(--green); } .r-easy { background: var(--blue); }
   .progress { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 24px; }
   .progress > div { height: 100%; background: var(--accent); transition: width 0.2s; }
-
-  /* Kanji grid */
   .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-  .grid button {
-    aspect-ratio: 1;
-    border: 1px solid var(--border);
-    background: var(--card);
-    border-radius: 10px;
-    font-size: 26px;
-    font-family: "Noto Sans JP", sans-serif;
-    cursor: pointer;
-  }
+  .grid button { aspect-ratio: 1; border: 1px solid var(--border); background: var(--card); border-radius: 10px; font-size: 26px; font-family: "Noto Sans JP", sans-serif; cursor: pointer; }
   .grid button.learned { border-color: var(--green); background: #f0fdf4; }
-
-  /* Stats */
   .stat { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
   .stat:last-child { border-bottom: none; }
-  .bars { display: flex; gap: 6px; align-items: flex-end; height: 60px; margin-top: 12px; }
-  .bars div { flex: 1; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 3px; }
-
-  /* Bottom nav */
-  nav {
-    position: fixed;
-    bottom: 0;
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    background: var(--card);
-    border-top: 1px solid var(--border);
-    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-  }
-  nav button {
-    flex: 1;
-    border: none;
-    background: none;
-    padding: 8px;
-    font-size: 12px;
-    color: var(--muted);
-    cursor: pointer;
-  }
+  nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; display: flex; background: var(--card); border-top: 1px solid var(--border); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
+  nav button { flex: 1; border: none; background: none; padding: 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
   nav button.active { color: var(--accent); font-weight: 600; }
   nav button span { display: block; font-size: 20px; margin-bottom: 2px; }
 </style>
@@ -147,28 +61,12 @@
   </nav>
 </div>
 
-<script>
-// ---------- Demo data (N5 kanji) ----------
-const KANJI = [
-  { k: "日", meaning: "day, sun",   on: "ニチ, ジツ", kun: "ひ, か" },
-  { k: "一", meaning: "one",        on: "イチ, イツ", kun: "ひと.つ" },
-  { k: "二", meaning: "two",        on: "ニ",        kun: "ふた.つ" },
-  { k: "三", meaning: "three",      on: "サン",      kun: "み.つ" },
-  { k: "人", meaning: "person",     on: "ジン, ニン", kun: "ひと" },
-  { k: "大", meaning: "big",        on: "ダイ, タイ", kun: "おお.きい" },
-  { k: "小", meaning: "small",      on: "ショウ",    kun: "ちい.さい" },
-  { k: "中", meaning: "middle",     on: "チュウ",    kun: "なか" },
-  { k: "上", meaning: "up",         on: "ジョウ",    kun: "うえ" },
-  { k: "下", meaning: "down",       on: "カ, ゲ",    kun: "した" },
-  { k: "山", meaning: "mountain",   on: "サン",      kun: "やま" },
-  { k: "川", meaning: "river",      on: "セン",      kun: "かわ" },
-  { k: "田", meaning: "field",      on: "デン",      kun: "た" },
-  { k: "口", meaning: "mouth",      on: "コウ",      kun: "くち" },
-  { k: "目", meaning: "eye",        on: "モク",      kun: "め" },
-];
+<!-- THIS LOADS THE DATA FROM data.js -->
+<script src="data.js"></script>
 
-// ---------- State (persisted in localStorage) ----------
-const STORE_KEY = "kanjiflow";
+<script>
+// ---------- State ----------
+const STORE_KEY = "kanjiflow_v3"; // Version bumped to clear old data
 let state = load();
 
 function load() {
@@ -176,16 +74,11 @@ function load() {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) {}
-  return {
-    streak: 0,
-    learned: {},
-    queue: KANJI.map((_, i) => i),
-    current: null,
-    revealed: false,
-    reviewedToday: 0,
-  };
+  return { streak: 0, learned: {}, queue: KANJI_DATA.map((_, i) => i), current: null, revealed: false, reviewedToday: 0 };
 }
-function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { console.warn(e); }
+}
 
 // ---------- Render helpers ----------
 const screen = document.getElementById("screen");
@@ -194,13 +87,11 @@ const streakEl = document.getElementById("streak");
 
 function render() {
   streakEl.textContent = state.streak ? `🔥 ${state.streak} day streak` : "";
-  document.querySelectorAll("nav button").forEach(b =>
-    b.classList.toggle("active", b.dataset.tab === currentTab)
-  );
-  if (currentTab === "home")    renderHome();
-  if (currentTab === "review")  renderReview();
-  if (currentTab === "decks")   renderDecks();
-  if (currentTab === "stats")   renderStats();
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === currentTab));
+  if (currentTab === "home") renderHome();
+  if (currentTab === "review") renderReview();
+  if (currentTab === "decks") renderDecks();
+  if (currentTab === "stats") renderStats();
 }
 
 // ---------- Home ----------
@@ -211,16 +102,16 @@ function renderHome() {
     <div class="card">
       <div style="color:var(--muted);font-size:14px;margin-bottom:8px">TODAY'S REVIEW</div>
       <div style="font-size:28px;font-weight:700;margin-bottom:16px">${due} cards due</div>
-      <button class="btn" id="start" ${due ? "" : "disabled style='opacity:.5'"}>
+      <button class="btn" id="start" ${due ? "" : "disabled"}>
         ${due ? "Start review →" : "All caught up 🎉"}
       </button>
     </div>
     <div class="card">
       <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted)">
-        <span>Learned</span><span>${Object.keys(state.learned).length} / ${KANJI.length}</span>
+        <span>Learned</span><span>${Object.keys(state.learned).length} / ${KANJI_DATA.length}</span>
       </div>
       <div class="progress" style="margin-top:10px">
-        <div style="width:${(Object.keys(state.learned).length / KANJI.length) * 100}%"></div>
+        <div style="width:${(Object.keys(state.learned).length / KANJI_DATA.length) * 100}%"></div>
       </div>
     </div>
   `;
@@ -241,21 +132,22 @@ function greeting() {
 function renderReview() {
   if (state.current == null) { currentTab = "home"; return render(); }
   const idx = state.current;
-  const k = KANJI[idx];
+  const k = KANJI_DATA[idx];
   const pos = state.queue.indexOf(idx) + 1;
 
   screen.innerHTML = `
     <div class="progress"><div style="width:${(pos / state.queue.length) * 100}%"></div></div>
-    <div style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:4px">
-      ${pos} / ${state.queue.length}
-    </div>
+    <div style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:4px">${pos} / ${state.queue.length}</div>
     <div class="kanji-big">${k.k}</div>
     <div class="prompt">${state.revealed ? "" : "Tap the card to reveal the answer"}</div>
 
     <div class="card ${state.revealed ? "answer show" : ""}" id="answerCard">
       <div class="answer-row"><span class="answer-label">Meaning</span><span>${k.meaning}</span></div>
-      <div class="answer-row"><span class="answer-label">On'yomi</span><span>${k.on}</span></div>
-      <div class="answer-row"><span class="answer-label">Kun'yomi</span><span>${k.kun}</span></div>
+      <div class="answer-row"><span class="answer-label">On'yomi</span><span>${k.on || '-'}</span></div>
+      <div class="answer-row"><span class="answer-label">Kun'yomi</span><span>${k.kun || '-'}</span></div>
+      <div class="answer-row" style="margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 10px;">
+        <span class="answer-label">Example</span><span>${k.ex}</span>
+      </div>
     </div>
 
     ${state.revealed ? `
@@ -266,17 +158,13 @@ function renderReview() {
         <button class="r-good"  data-rate="good">Good</button>
         <button class="r-easy"  data-rate="easy">Easy</button>
       </div>
-    ` : `
-      <button class="btn" id="reveal">Show answer</button>
-    `}
+    ` : `<button class="btn" id="reveal">Show answer</button>`}
   `;
 
   const revealBtn = document.getElementById("reveal");
   if (revealBtn) revealBtn.onclick = () => { state.revealed = true; render(); };
-
   const card = document.getElementById("answerCard");
   card.onclick = () => { if (!state.revealed) { state.revealed = true; render(); } };
-
   document.querySelectorAll("[data-rate]").forEach(b => {
     b.onclick = () => rate(b.dataset.rate);
   });
@@ -284,7 +172,6 @@ function renderReview() {
 
 function rate(quality) {
   const idx = state.current;
-  // simplified SRS: "again" re-queues at the end, others mark as learned and remove
   if (quality === "again") {
     state.queue = state.queue.filter(i => i !== idx);
     state.queue.push(idx);
@@ -303,29 +190,25 @@ function rate(quality) {
 // ---------- Decks ----------
 function renderDecks() {
   screen.innerHTML = `
-    <h2 style="margin:8px 0 16px">Kanji (N5 sample)</h2>
+    <h2 style="margin:8px 0 16px">Kanji (N5)</h2>
     <div class="grid">
-      ${KANJI.map((k, i) => `
-        <button class="${state.learned[i] ? "learned" : ""}" data-i="${i}">${k.k}</button>
-      `).join("")}
+      ${KANJI_DATA.map((k, i) => `<button class="${state.learned[i] ? "learned" : ""}" data-i="${i}">${k.k}</button>`).join("")}
     </div>
   `;
-  document.querySelectorAll("[data-i]").forEach(b => {
-    b.onclick = () => showDetail(Number(b.dataset.i));
-  });
+  document.querySelectorAll("[data-i]").forEach(b => { b.onclick = () => showDetail(Number(b.dataset.i)); });
 }
 
 function showDetail(i) {
-  const k = KANJI[i];
+  const k = KANJI_DATA[i];
   screen.innerHTML = `
     <button class="btn secondary" id="back" style="margin:8px 0 16px">← Back</button>
     <div class="kanji-big" style="padding:10px 0">${k.k}</div>
     <div class="card">
       <div class="answer-row"><span class="answer-label">Meaning</span><span>${k.meaning}</span></div>
-      <div class="answer-row"><span class="answer-label">On'yomi</span><span>${k.on}</span></div>
-      <div class="answer-row"><span class="answer-label">Kun'yomi</span><span>${k.kun}</span></div>
-      <div class="answer-row"><span class="answer-label">Status</span>
-        <span>${state.learned[i] ? "✅ Learned" : "⏳ In queue"}</span></div>
+      <div class="answer-row"><span class="answer-label">On'yomi</span><span>${k.on || '-'}</span></div>
+      <div class="answer-row"><span class="answer-label">Kun'yomi</span><span>${k.kun || '-'}</span></div>
+      <div class="answer-row"><span class="answer-label">Example</span><span>${k.ex}</span></div>
+      <div class="answer-row"><span class="answer-label">Status</span><span>${state.learned[i] ? "✅ Learned" : "⏳ In queue"}</span></div>
     </div>
   `;
   document.getElementById("back").onclick = () => { currentTab = "decks"; render(); };
@@ -334,22 +217,23 @@ function showDetail(i) {
 // ---------- Stats ----------
 function renderStats() {
   const learned = Object.keys(state.learned).length;
-  const week = [3, 5, 2, 4, 6, 1, 0]; // demo data
-  const max = Math.max(...week, 1);
   screen.innerHTML = `
     <h2 style="margin:8px 0 16px">Stats</h2>
     <div class="card">
       <div class="stat"><span>🔥 Streak</span><b>${state.streak} days</b></div>
-      <div class="stat"><span>📚 Learned</span><b>${learned} / ${KANJI.length}</b></div>
+      <div class="stat"><span>📚 Learned</span><b>${learned} / ${KANJI_DATA.length}</b></div>
       <div class="stat"><span>✅ Reviews today</span><b>${state.reviewedToday}</b></div>
     </div>
-    <div class="card">
-      <div style="color:var(--muted);font-size:14px;margin-bottom:8px">Last 7 days (demo)</div>
-      <div class="bars">
-        ${week.map(v => `<div style="height:${(v / max) * 100}%"></div>`).join("")}
-      </div>
-    </div>
+    <button class="btn secondary" id="reset" style="color: var(--red); margin-top: 20px;">Reset All Progress</button>
   `;
+  document.getElementById("reset").onclick = () => {
+    if (confirm("Are you sure you want to reset all progress?")) {
+      localStorage.removeItem(STORE_KEY);
+      state = load();
+      currentTab = "home";
+      render();
+    }
+  };
 }
 
 // ---------- Navigation ----------
@@ -360,10 +244,6 @@ nav.addEventListener("click", e => {
   currentTab = btn.dataset.tab;
   render();
 });
-
-// ---------- Reset (dev helper) ----------
-// Uncomment to reset progress:
-// localStorage.removeItem("kanjiflow");
 
 render();
 </script>
