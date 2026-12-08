@@ -5,151 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#e11d48">
 <title>KanjiFlow</title>
-<!-- Import a modern font -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #ffffff; 
-    --card: #ffffff; 
-    --text: #111827; 
-    --muted: #6b7280;
-    --accent: #e11d48; /* KanjiKana Red */
-    --green: #10b981; 
-    --amber: #f59e0b;
-    --red: #ef4444; 
-    --blue: #3b82f6; 
-    --border: #f3f4f6;
+    --bg: #ffffff; --card: #ffffff; --text: #111827; --muted: #6b7280;
+    --accent: #e11d48; --green: #10b981; --amber: #f59e0b;
+    --red: #ef4444; --blue: #3b82f6; --border: #f3f4f6;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    display: flex;
-    justify-content: center;
-  }
-  #app {
-    width: 100%;
-    max-width: 480px;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-  }
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px;
-    font-weight: 700;
-    font-size: 20px;
-    letter-spacing: -0.5px;
-  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
+  #app { width: 100%; max-width: 480px; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 20px; font-weight: 700; font-size: 20px; letter-spacing: -0.5px; }
   .logo { color: var(--accent); }
   .streak { color: var(--amber); font-size: 14px; font-weight: 600; }
   main { flex: 1; padding: 0 20px 100px; }
   
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-    margin-bottom: 16px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  }
-  .btn {
-    display: block;
-    width: 100%;
-    padding: 16px;
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    background: var(--accent);
-    color: white;
-    transition: opacity 0.2s;
-  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+  .btn { display: block; width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; background: var(--accent); color: white; transition: opacity 0.2s; }
   .btn:active { opacity: 0.8; }
   .btn.secondary { background: #f3f4f6; color: var(--text); }
-
-  /* Review Card */
-  .kanji-big {
-    font-size: 120px;
-    line-height: 1;
-    text-align: center;
-    padding: 40px 0;
-    font-family: "Noto Sans JP", sans-serif;
-    font-weight: 400;
-  }
+  .kanji-big { font-size: 120px; line-height: 1; text-align: center; padding: 40px 0; font-family: "Noto Sans JP", sans-serif; }
   .prompt { text-align: center; color: var(--muted); margin-bottom: 20px; font-size: 14px; }
-  .answer { display: none; }
-  .answer.show { display: block; }
+  .answer { display: none; } .answer.show { display: block; }
   .answer-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
   .answer-row:last-child { border-bottom: none; }
   .answer-label { color: var(--muted); font-weight: 600; }
-  
   .ratings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
   .ratings button { padding: 14px 4px; border: none; border-radius: 10px; color: white; font-weight: 600; font-size: 13px; cursor: pointer; }
   .r-again { background: var(--red); } .r-hard { background: var(--amber); }
   .r-good { background: var(--green); } .r-easy { background: var(--blue); }
-
   .progress { height: 4px; background: #f3f4f6; border-radius: 2px; overflow: hidden; margin-bottom: 30px; }
   .progress > div { height: 100%; background: var(--accent); transition: width 0.3s; }
-
-  /* Kanji Grid */
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .grid button {
-    aspect-ratio: 1;
-    border: 1px solid var(--border);
-    background: var(--card);
-    border-radius: 12px;
-    font-size: 32px;
-    font-family: "Noto Sans JP", sans-serif;
-    cursor: pointer;
-    color: var(--text);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-  }
+  .grid button { aspect-ratio: 1; border: 1px solid var(--border); background: var(--card); border-radius: 12px; font-size: 32px; font-family: "Noto Sans JP", sans-serif; cursor: pointer; color: var(--text); box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
   .grid button.learned { border-color: var(--accent); color: var(--accent); background: #fff1f2; }
 
-  /* Detail View (KanjiKana Style) */
+  /* Detail View */
   .detail-header { text-align: center; padding: 20px 0; }
   .detail-kanji { font-size: 140px; line-height: 1; font-family: "Noto Sans JP", sans-serif; }
   .detail-strokes { color: var(--muted); font-size: 16px; margin-top: 10px; }
   .section-title { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 24px 0 12px; }
   
-  .stroke-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; justify-content: center; }
-  .stroke-box svg { width: 150px; height: 150px; }
+  /* Animated Stroke Box */
+  .stroke-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .stroke-svg-container { width: 180px; height: 180px; position: relative; }
+  .stroke-svg-container svg { width: 100%; height: 100%; }
+
+  /* The Animation Magic */
+  .stroke-anim path {
+    stroke: var(--text) !important;
+    stroke-width: 4px !important;
+    fill: none !important;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: draw 1s linear forwards;
+  }
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
 
   /* Practice Grid */
-  .practice-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid #e5e7eb;
-    border-left: 1px solid #e5e7eb;
-  }
-  .practice-cell {
-    aspect-ratio: 1;
-    border-right: 1px solid #e5e7eb;
-    border-bottom: 1px solid #e5e7eb;
-    position: relative;
-    background-image: 
-      linear-gradient(45deg, transparent 49%, #f3f4f6 49%, #f3f4f6 51%, transparent 51%),
-      linear-gradient(-45deg, transparent 49%, #f3f4f6 49%, #f3f4f6 51%, transparent 51%);
-  }
+  .practice-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #e5e7eb; border-left: 1px solid #e5e7eb; }
+  .practice-cell { aspect-ratio: 1; border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; position: relative; background-image: linear-gradient(45deg, transparent 49%, #f3f4f6 49%, #f3f4f6 51%, transparent 51%), linear-gradient(-45deg, transparent 49%, #f3f4f6 49%, #f3f4f6 51%, transparent 51%); }
   .practice-cell::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px dashed #e5e7eb; }
   .practice-cell::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #e5e7eb; }
   .practice-cell .ghost-kanji { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #e5e7eb; font-family: "Noto Sans JP", sans-serif; z-index: 0; }
 
-  nav {
-    position: fixed; bottom: 0; width: 100%; max-width: 480px;
-    display: flex; background: var(--card); border-top: 1px solid var(--border);
-    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
-    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.02);
-  }
+  nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; display: flex; background: var(--card); border-top: 1px solid var(--border); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.02); }
   nav button { flex: 1; border: none; background: none; padding: 8px; font-size: 12px; color: var(--muted); font-weight: 600; cursor: pointer; }
   nav button.active { color: var(--accent); }
   nav button span { display: block; font-size: 22px; margin-bottom: 4px; }
@@ -171,16 +96,13 @@
 
 <script src="data.js"></script>
 <script>
-const STORE_KEY = "kanjiflow_v4";
+const STORE_KEY = "kanjiflow_v5";
 let state = load();
 let currentTab = "home";
 let currentDetailIndex = null;
 
 function load() {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
   return { streak: 0, learned: {}, queue: KANJI_DATA.map((_, i) => i), current: null, revealed: false, reviewedToday: 0 };
 }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -199,13 +121,12 @@ function render() {
   if (currentTab === "detail") renderDetail();
 }
 
-// ---------- Home ----------
 function renderHome() {
   const due = state.queue.length;
   screen.innerHTML = `
     <h2 style="margin:8px 0 24px; font-size: 24px;">Good ${greeting()}</h2>
     <div class="card" style="background: var(--accent); color: white; border: none;">
-      <div style="font-size:14px; font-weight: 600; opacity: 0.9; margin-bottom:8px; letter-spacing: 0.5px;">TODAY'S REVIEW</div>
+      <div style="font-size:14px; font-weight: 600; opacity: 0.9; margin-bottom:8px;">TODAY'S REVIEW</div>
       <div style="font-size:36px;font-weight:700;margin-bottom:20px; line-height: 1;">${due} <span style="font-size: 18px; font-weight: 400;">cards due</span></div>
       <button class="btn" id="start" style="background: white; color: var(--accent);" ${due ? "" : "disabled style='opacity:.5'"}>
         ${due ? "Start review →" : "All caught up 🎉"}
@@ -221,19 +142,10 @@ function renderHome() {
     </div>
   `;
   const startBtn = document.getElementById("start");
-  if (startBtn) startBtn.onclick = () => {
-    if (!state.current) state.current = state.queue[0];
-    state.revealed = false;
-    currentTab = "review";
-    render();
-  };
+  if (startBtn) startBtn.onclick = () => { if (!state.current) state.current = state.queue[0]; state.revealed = false; currentTab = "review"; render(); };
 }
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "morning" : h < 18 ? "afternoon" : "evening";
-}
+function greeting() { const h = new Date().getHours(); return h < 12 ? "morning" : h < 18 ? "afternoon" : "evening"; }
 
-// ---------- Review ----------
 function renderReview() {
   if (state.current == null) { currentTab = "home"; return render(); }
   const idx = state.current;
@@ -245,16 +157,12 @@ function renderReview() {
     <div style="text-align:center;color:var(--muted);font-size:14px;font-weight:600;margin-bottom:10px">${pos} / ${state.queue.length}</div>
     <div class="kanji-big">${k.k}</div>
     <div class="prompt">${state.revealed ? "" : "Tap to reveal answer"}</div>
-
     <div class="card ${state.revealed ? "answer show" : ""}" id="answerCard" style="box-shadow: none; border: 2px solid var(--border);">
       <div class="answer-row"><span class="answer-label">Meaning</span><span style="font-weight: 600;">${k.meaning}</span></div>
       <div class="answer-row"><span class="answer-label">On'yomi</span><span>${k.on || '-'}</span></div>
       <div class="answer-row"><span class="answer-label">Kun'yomi</span><span>${k.kun || '-'}</span></div>
-      <div class="answer-row" style="margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 14px;">
-        <span class="answer-label">Example</span><span>${k.ex}</span>
-      </div>
+      <div class="answer-row" style="margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 14px;"><span class="answer-label">Example</span><span>${k.ex}</span></div>
     </div>
-
     ${state.revealed ? `
       <div style="color:var(--muted);text-align:center;font-size:13px;font-weight: 600;margin:24px 0 10px">How well did you recall it?</div>
       <div class="ratings">
@@ -265,33 +173,23 @@ function renderReview() {
       </div>
     ` : `<button class="btn" id="reveal">Show answer</button>`}
   `;
-
   const revealBtn = document.getElementById("reveal");
   if (revealBtn) revealBtn.onclick = () => { state.revealed = true; render(); };
   const card = document.getElementById("answerCard");
   card.onclick = () => { if (!state.revealed) { state.revealed = true; render(); } };
-  document.querySelectorAll("[data-rate]").forEach(b => {
-    b.onclick = () => rate(b.dataset.rate);
-  });
+  document.querySelectorAll("[data-rate]").forEach(b => { b.onclick = () => rate(b.dataset.rate); });
 }
 
 function rate(quality) {
   const idx = state.current;
-  if (quality === "again") {
-    state.queue = state.queue.filter(i => i !== idx);
-    state.queue.push(idx);
-  } else {
-    state.queue = state.queue.filter(i => i !== idx);
-    state.learned[idx] = true;
-    state.reviewedToday++;
-  }
+  if (quality === "again") { state.queue = state.queue.filter(i => i !== idx); state.queue.push(idx); } 
+  else { state.queue = state.queue.filter(i => i !== idx); state.learned[idx] = true; state.reviewedToday++; }
   state.current = state.queue.length ? state.queue[0] : null;
   state.revealed = false;
   if (!state.queue.length) state.streak = Math.max(state.streak, 1);
   save(); render();
 }
 
-// ---------- Decks ----------
 function renderDecks() {
   screen.innerHTML = `
     <h2 style="margin:8px 0 20px; font-size: 24px;">Kanji (N5)</h2>
@@ -299,18 +197,14 @@ function renderDecks() {
       ${KANJI_DATA.map((k, i) => `<button class="${state.learned[i] ? "learned" : ""}" data-i="${i}">${k.k}</button>`).join("")}
     </div>
   `;
-  document.querySelectorAll("[data-i]").forEach(b => { 
-    b.onclick = () => { currentDetailIndex = Number(b.dataset.i); currentTab = "detail"; render(); }; 
-  });
+  document.querySelectorAll("[data-i]").forEach(b => { b.onclick = () => { currentDetailIndex = Number(b.dataset.i); currentTab = "detail"; render(); }; });
 }
 
-// ---------- Detail View (KanjiKana Style) ----------
+// ---------- DETAIL VIEW WITH ANIMATED STROKES ----------
 function renderDetail() {
   const i = currentDetailIndex;
   const k = KANJI_DATA[i];
   
-  // Fetch the exact stroke SVG from KanjiVG database using a known mapping
-  // Since we only have N5 kanji, we can use a rough Unicode hex converter for the SVG URL
   const unicodeHex = k.k.charCodeAt(0).toString(16).padStart(5, '0');
   const strokeSvgUrl = `https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/${unicodeHex}.svg`;
 
@@ -320,14 +214,14 @@ function renderDetail() {
     <div class="detail-header">
       <div class="detail-kanji">${k.k}</div>
       <div style="font-size: 20px; font-weight: 700; margin-top: 10px; text-transform: capitalize;">${k.meaning}</div>
-      <div class="detail-strokes">Kanji</div>
     </div>
 
-    <div class="section-title">Stroke Order</div>
+    <div class="section-title">Stroke Order (Animated)</div>
     <div class="stroke-box">
-      <!-- We load the SVG dynamically via an image tag -->
-      <img src="${strokeSvgUrl}" alt="Stroke order for ${k.k}" style="width: 100%; max-width: 150px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-      <div style="display: none; color: var(--muted); font-size: 14px;">Stroke data unavailable for this kanji.</div>
+      <div class="stroke-svg-container" id="strokeContainer">
+        <div style="color: var(--muted); font-size: 14px; text-align: center; padding-top: 60px;">Loading animation...</div>
+      </div>
+      <button class="btn secondary" id="replayBtn" style="margin-top: 16px; width: auto; padding: 8px 16px; font-size: 13px;">Replay Animation</button>
     </div>
 
     <div class="section-title">Practice</div>
@@ -344,9 +238,36 @@ function renderDetail() {
   `;
   
   document.getElementById("back").onclick = () => { currentTab = "decks"; render(); };
+
+  // Fetch and inject the SVG for animation
+  const container = document.getElementById("strokeContainer");
+  
+  function loadAnimation() {
+    container.innerHTML = '<div style="color: var(--muted); font-size: 14px; text-align: center; padding-top: 60px;">Loading...</div>';
+    fetch(strokeSvgUrl)
+      .then(res => res.text())
+      .then(svgText => {
+        // Inject the SVG into the DOM
+        container.innerHTML = svgText;
+        const svg = container.querySelector('svg');
+        if (svg) {
+          svg.classList.add('stroke-anim');
+          // Apply a staggered delay to each path so they draw one after another
+          const paths = svg.querySelectorAll('path');
+          paths.forEach((path, index) => {
+            path.style.animationDelay = `${index * 0.4}s`;
+          });
+        }
+      })
+      .catch(err => {
+        container.innerHTML = '<div style="color: var(--muted); font-size: 14px; text-align: center; padding-top: 60px;">Could not load animation.</div>';
+      });
+  }
+
+  loadAnimation();
+  document.getElementById("replayBtn").onclick = loadAnimation;
 }
 
-// ---------- Stats ----------
 function renderStats() {
   const learned = Object.keys(state.learned).length;
   screen.innerHTML = `
@@ -358,11 +279,7 @@ function renderStats() {
     </div>
     <button class="btn secondary" id="reset" style="color: var(--red); margin-top: 20px;">Reset All Progress</button>
   `;
-  document.getElementById("reset").onclick = () => {
-    if (confirm("Are you sure you want to reset all progress?")) {
-      localStorage.removeItem(STORE_KEY); state = load(); currentTab = "home"; render();
-    }
-  };
+  document.getElementById("reset").onclick = () => { if (confirm("Are you sure?")) { localStorage.removeItem(STORE_KEY); state = load(); currentTab = "home"; render(); } };
 }
 
 nav.addEventListener("click", e => {
