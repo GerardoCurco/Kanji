@@ -30,7 +30,6 @@
   .btn:active { opacity: 0.8; }
   .btn.secondary { background: #f3f4f6; color: var(--text); }
   
-  /* Review Card */
   .kanji-big { font-size: 120px; line-height: 1; text-align: center; padding: 40px 0; font-family: "Noto Sans JP", sans-serif; }
   .prompt { text-align: center; color: var(--muted); margin-bottom: 20px; font-size: 14px; }
   .answer { display: none; } .answer.show { display: block; }
@@ -51,45 +50,29 @@
   .grid button.learned { border-color: var(--accent); color: var(--accent); background: #fff1f2; }
 
   /* KANJIKANA STYLE DETAIL CARD */
-  .kana-card {
-    background: var(--dark-card); color: var(--dark-text);
-    border-radius: 20px; padding: 0; overflow: hidden;
-    display: flex; flex-direction: column; height: 320px;
-    position: relative; margin-bottom: 24px;
-  }
+  .kana-card { background: var(--dark-card); color: var(--dark-text); border-radius: 20px; padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 320px; position: relative; margin-bottom: 24px; }
   .kana-card-content { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
   
-  /* The 3 Tabs inside the card */
-  .kana-tabs {
-    display: flex; background: rgba(0,0,0,0.2); padding: 12px 16px; gap: 8px; justify-content: space-between; align-items: center;
-  }
-  .kana-tab-btn {
-    background: transparent; border: none; color: #9ca3af; font-size: 18px; cursor: pointer; padding: 8px; border-radius: 8px;
-    display: flex; align-items: center; justify-content: center; transition: all 0.2s;
-  }
+  .kana-tabs { display: flex; background: rgba(0,0,0,0.2); padding: 12px 16px; gap: 8px; justify-content: space-between; align-items: center; }
+  .kana-tab-btn { background: transparent; border: none; color: #9ca3af; font-size: 18px; cursor: pointer; padding: 8px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
   .kana-tab-btn:hover, .kana-tab-btn.active { background: rgba(255,255,255,0.1); color: white; }
   .stroke-badge { background: rgba(255,255,255,0.1); color: white; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
 
-  /* Content inside the card */
   .kana-view { display: none; width: 100%; height: 100%; justify-content: center; align-items: center; flex-direction: column; }
   .kana-view.active { display: flex; }
-  
   .kana-view .big-char { font-size: 140px; font-family: "Noto Sans JP", sans-serif; line-height: 1; }
   
-  /* The animated SVG */
   .stroke-svg-container { width: 180px; height: 180px; position: relative; }
   .stroke-svg-container svg { width: 100%; height: 100%; }
   .stroke-anim path { stroke: var(--dark-text) !important; stroke-width: 4px !important; fill: none !important; stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw 1s linear forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
 
-  /* Practice Grid */
   .practice-view { width: 100%; height: 100%; padding: 20px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .practice-cell { border: 1px solid #374151; position: relative; border-radius: 8px; background-image: linear-gradient(45deg, transparent 49%, #374151 49%, #374151 51%, transparent 51%), linear-gradient(-45deg, transparent 49%, #374151 49%, #374151 51%, transparent 51%); }
   .practice-cell::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px dashed #374151; }
   .practice-cell::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #374151; }
   .practice-cell .ghost-kanji { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 60px; color: rgba(255,255,255,0.1); font-family: "Noto Sans JP", sans-serif; z-index: 0; }
 
-  /* Info below the card */
   .section-title { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 24px 0 12px; }
   .tag { display: inline-block; background: #e0e7ff; color: #3730a3; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; margin-right: 8px; margin-bottom: 8px; }
 
@@ -119,7 +102,6 @@
 
 <script src="data.js"></script>
 <script>
-// --- DATA ---
 const HIRAGANA_DATA = [
   { k: "あ", meaning: "a", on: "", kun: "", ex: "あい (ai) - love" }, { k: "い", meaning: "i", on: "", kun: "", ex: "いえ (ie) - house" },
   { k: "う", meaning: "u", on: "", kun: "", ex: "うえ (ue) - up" }, { k: "え", meaning: "e", on: "", kun: "", ex: "えき (eki) - station" },
@@ -151,13 +133,12 @@ const KATAKANA_DATA = HIRAGANA_DATA.map(item => {
   return { ...item, k: kanaMap[item.k] || item.k };
 });
 
-// --- STATE ---
 const STORE_KEY = "kanjiflow_v7";
 let state = load();
 let currentTab = "home";
 let currentDetailIndex = null;
 let currentMode = "kanji"; 
-let activeCardTab = "strokes"; // "strokes" | "practice" | "copy"
+let activeCardTab = "strokes";
 
 function getDeck() {
   if (currentMode === "hiragana") return HIRAGANA_DATA;
@@ -191,7 +172,6 @@ function render() {
   if (currentTab === "detail") renderDetail();
 }
 
-// --- SCREENS ---
 function renderHome() {
   const deck = getDeck();
   const due = state.queue.length;
@@ -277,7 +257,6 @@ function renderDecks() {
   document.querySelectorAll("[data-i]").forEach(b => { b.onclick = () => { currentDetailIndex = Number(b.dataset.i); activeCardTab = "strokes"; currentTab = "detail"; render(); }; });
 }
 
-// --- KANJIKANA STYLE DETAIL VIEW ---
 function renderDetail() {
   const deck = getDeck();
   const k = deck[currentDetailIndex];
@@ -288,7 +267,6 @@ function renderDetail() {
     strokeSvgUrl = `https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/${unicodeHex}.svg`;
   }
 
-  // Determine active view content
   let viewContent = "";
   if (activeCardTab === "strokes") {
     viewContent = `
@@ -319,7 +297,6 @@ function renderDetail() {
   screen.innerHTML = `
     <button class="btn secondary" id="back" style="margin:8px 0 20px; width: auto; padding: 10px 20px; display: inline-block; border:none; background: transparent; font-size: 16px; font-weight: 600; color: var(--muted);">← Back</button>
     
-    <!-- THE KANJIKANA CARD -->
     <div class="kana-card">
       <div class="kana-card-content">
         ${viewContent}
@@ -351,7 +328,6 @@ function renderDetail() {
     </div>
   `;
 
-  // Event Listeners for the tabs
   document.getElementById("back").onclick = () => { currentTab = "decks"; render(); };
   document.getElementById("btnStrokes").onclick = () => { activeCardTab = "strokes"; render(); };
   document.getElementById("btnPractice").onclick = () => { activeCardTab = "practice"; render(); };
@@ -362,7 +338,6 @@ function renderDetail() {
     setTimeout(() => { activeCardTab = "strokes"; render(); }, 1500);
   };
 
-  // Load Animation if in Strokes view
   if (activeCardTab === "strokes" && currentMode === "kanji") {
     const container = document.getElementById("strokeContainer");
     fetch(strokeSvgUrl).then(res => res.text()).then(svgText => {
@@ -392,4 +367,32 @@ function renderTools() {
     </div>
   `;
 
-  const romajiMap = { 'a':'あ','i':'い','u':'う','e':'え','o':'お','ka':'か','ki':'き','ku':'く','ke':'け','ko':'こ','sa':'さ','shi':'し','su':'す','se':'せ','so':'そ','ta':'た','chi':'ち','tsu':'つ','te':'て','to':'と','na':'な','ni':'に','nu':'
+  const romajiMap = { 'a':'あ','i':'い','u':'う','e':'え','o':'お','ka':'か','ki':'き','ku':'く','ke':'け','ko':'こ','sa':'さ','shi':'し','su':'す','se':'せ','so':'そ','ta':'た','chi':'ち','tsu':'つ','te':'て','to':'と','na':'な','ni':'に','nu':'ぬ','ne':'ね','no':'の','ha':'は','hi':'ひ','fu':'ふ','he':'へ','ho':'ほ','ma':'ま','mi':'み','mu':'む','me':'め','mo':'も','ya':'や','yu':'ゆ','yo':'よ','ra':'ら','ri':'り','ru':'る','re':'れ','ro':'ろ','wa':'わ','wo':'を','n':'ん' };
+  
+  function convertToHiragana(text) {
+    let res = text.toLowerCase();
+    if (res === 'konnichiwa') return 'こんにちは';
+    if (res === 'arigatou') return 'ありがとう';
+    const keys = Object.keys(romajiMap).sort((a, b) => b.length - a.length);
+    let out = ''; let i = 0;
+    while (i < res.length) {
+      let matched = false;
+      for (let k of keys) {
+        if (res.substr(i, k.length) === k) { out += romajiMap[k]; i += k.length; matched = true; break; }
+      }
+      if (!matched) { out += res[i]; i++; }
+    }
+    return out;
+  }
+  
+  function toKatakana(str) {
+    return str.replace(/[\u3041-\u3096]/g, function(match) {
+      var chr = match.charCodeAt(0) + 0x60;
+      return String.fromCharCode(chr);
+    });
+  }
+
+  const input = document.getElementById("romajiInput");
+  const result = document.getElementById("toolResult");
+
+  document.getElementById("toHiraBtn").onclick = () => { result.textContent = convertToHiragana(input
