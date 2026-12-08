@@ -75,8 +75,11 @@
   .stroke-future { stroke: #111827 !important; opacity: 0.15; }
   .stroke-box.active { border-color: #fca5a5; background: #fef2f2; }
 
-  /* PRACTICE GRID (HOJA 12 COLUMNAS) */
-  .practice-grid { display: grid; grid-template-columns: repeat(12, 1fr); border-top: 1px solid #d1d5db; border-left: 1px solid #d1d5db; margin-bottom: 30px; background: #ffffff; }
+  /* PRACTICE PAGE (NUEVA PESTAÑA) */
+  .practice-page { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 1000; padding: 20px; flex-direction: column; }
+  .practice-page.active { display: flex; }
+  .practice-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .practice-grid { display: grid; grid-template-columns: repeat(12, 1fr); border-top: 1px solid #d1d5db; border-left: 1px solid #d1d5db; background: #ffffff; }
   .practice-cell { aspect-ratio: 1.5 / 1; border-right: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; position: relative; display: flex; align-items: center; justify-content: center; }
   .practice-cell::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px dashed #d1d5db; }
   .practice-cell::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #d1d5db; }
@@ -107,6 +110,15 @@
     <button data-tab="decks"><span>📚</span>Decks</button>
     <button data-tab="tools"><span>🛠️</span>Tools</button>
   </nav>
+</div>
+
+<!-- NUEVA PESTAÑA DE PRÁCTICA A PANTALLA COMPLETA -->
+<div id="practicePage" class="practice-page">
+  <div class="practice-header">
+    <h2 style="margin:0; font-size:24px;">Hoja de Práctica</h2>
+    <button class="btn secondary" id="closePractice" style="width:auto; padding:10px 20px;">← Volver</button>
+  </div>
+  <div class="practice-grid" id="fullPracticeGrid"></div>
 </div>
 
 <script src="data.js"></script>
@@ -142,7 +154,7 @@ const KATAKANA_DATA = HIRAGANA_DATA.map(item => {
   return { ...item, k: kanaMap[item.k] || item.k };
 });
 
-const STORE_KEY = "kanjiflow_v12";
+const STORE_KEY = "kanjiflow_v13";
 let state = load();
 let currentTab = "home";
 let currentDetailIndex = null;
@@ -286,12 +298,6 @@ function renderDetail() {
         }
       </div>
     `;
-  } else if (activeCardTab === "practice") {
-    viewContent = `
-      <div class="kana-view active" id="viewPractice" style="display:flex; align-items:center; justify-content:center; height:100%; text-align:center; color:#9ca3af; font-size:14px;">
-        👇 Mira la hoja de práctica de abajo 👇
-      </div>
-    `;
   } else if (activeCardTab === "copy") {
     viewContent = `
       <div class="kana-view active" id="viewCopy" style="text-align: center; color: #9ca3af;">
@@ -299,12 +305,6 @@ function renderDetail() {
         <div style="font-weight: 600; font-size: 18px; color: white;">Copied!</div>
       </div>
     `;
-  }
-
-  let practiceGridHtml = '';
-  for (let i = 0; i < 36; i++) {
-    let ghost = i < 3 ? `<span class="ghost-kanji">${k.k}</span>` : '';
-    practiceGridHtml += `<div class="practice-cell">${ghost}</div>`;
   }
 
   screen.innerHTML = `
@@ -318,7 +318,7 @@ function renderDetail() {
         <div class="stroke-badge" id="strokeCount">${currentMode === 'kanji' ? '...' : 'Kana'}</div>
         <div style="display: flex; gap: 4px;">
           <button class="kana-tab-btn ${activeCardTab === 'strokes' ? 'active' : ''}" id="btnStrokes" title="Stroke Order">〰️</button>
-          <button class="kana-tab-btn ${activeCardTab === 'practice' ? 'active' : ''}" id="btnPractice" title="Practice">✏️</button>
+          <button class="kana-tab-btn" id="btnPractice" title="Practice">✏️</button>
           <button class="kana-tab-btn ${activeCardTab === 'copy' ? 'active' : ''}" id="btnCopy" title="Copy">📋</button>
         </div>
       </div>
@@ -336,11 +336,6 @@ function renderDetail() {
     <div class="section-title">Orden de los trazos</div>
     <div class="stroke-thumbnails" id="strokeThumbnails"></div>
 
-    <div class="section-title">Práctica</div>
-    <div class="practice-grid" id="practiceGrid">
-      ${practiceGridHtml}
-    </div>
-
     <div class="section-title">Palabras comunes</div>
     <div class="card" style="margin-top: 0;">
       <div style="font-size: 18px; font-weight: 600; margin-bottom: 4px;">${k.ex.split('-')[0]}</div>
@@ -350,8 +345,27 @@ function renderDetail() {
 
   document.getElementById("back").onclick = () => { currentTab = "decks"; render(); };
   document.getElementById("btnStrokes").onclick = () => { activeCardTab = "strokes"; render(); };
-  document.getElementById("btnPractice").onclick = () => { activeCardTab = "practice"; render(); };
   document.getElementById("btnCopy").onclick = () => { navigator.clipboard.writeText(k.k); activeCardTab = "copy"; render(); setTimeout(() => { activeCardTab = "strokes"; render(); }, 1500); };
+
+  // BOTÓN DE PRÁCTICA: Abre la nueva pestaña a pantalla completa
+  document.getElementById("btnPractice").onclick = () => {
+    const practicePage = document.getElementById("practicePage");
+    const fullGrid = document.getElementById("fullPracticeGrid");
+    fullGrid.innerHTML = '';
+    
+    // Generar 48 celdas para llenar la pantalla
+    for (let i = 0; i < 48; i++) {
+      let ghost = i < 4 ? `<span class="ghost-kanji">${k.k}</span>` : '';
+      fullGrid.innerHTML += `<div class="practice-cell">${ghost}</div>`;
+    }
+    
+    practicePage.classList.add('active');
+  };
+
+  // Cerrar la pestaña de práctica
+  document.getElementById("closePractice").onclick = () => {
+    document.getElementById("practicePage").classList.remove('active');
+  };
 
   if (currentMode === "kanji") {
     if (activeCardTab === "strokes") {
@@ -395,6 +409,15 @@ function renderDetail() {
         thumbContainer.appendChild(box);
       });
     }).catch(err => {});
+  } else {
+    // HIRAGANA Y KATAKANA: Animación manual y cuadros de trazos
+    document.getElementById('strokeCount').textContent = 'Kana';
+    const thumbContainer = document.getElementById("strokeThumbnails");
+    thumbContainer.innerHTML = `
+      <div class="stroke-box active" style="width:auto; padding: 0 10px; font-size:13px; font-weight:600; color:#6b7280; border:none; background:transparent;">
+        (La animación de trazos está disponible solo para Kanjis por ahora. ¡Usa la hoja de práctica!)
+      </div>
+    `;
   }
 }
 
