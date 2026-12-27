@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b4d">
+  <meta name="description" content="Nihongo Atlas: aprende japonés con kana, kanji, escritura y repasos.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>Nihongo Atlas — Aprende japonés</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Nihongo Atlas inicio"><span class="brand-mark">日</span><span>Nihongo <b>Atlas</b></span></a>
+    <div class="top-actions">
+      <span class="streak" id="streak">🔥 0</span>
+      <select id="language" aria-label="Language">
+        <option value="es">ES</option><option value="en">EN</option>
+      </select>
+    </div>
+  </header>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="side-label" data-i18n="learn">APRENDER</div>
+      <button class="nav active" data-view="home"><span>⌂</span><span data-i18n="home">Inicio</span></button>
+      <button class="nav" data-view="kana"><span>あ</span><span>Kana</span></button>
+      <button class="nav" data-view="kanji"><span>漢</span><span>Kanji</span></button>
+      <button class="nav" data-view="write"><span>✎</span><span data-i18n="write">Escritura</span></button>
+      <button class="nav" data-view="review"><span>▤</span><span data-i18n="review">Tarjetas</span></button>
+      <div class="side-note"><span class="dot"></span><span data-i18n="offline">Prototipo local · sin cuenta</span></div>
+    </aside>
+    <section class="content">
+      <section id="homeView" class="view">
+        <div class="hero">
+          <div>
+            <p class="eyebrow" data-i18n="yourJourney">TU CAMINO AL JAPONÉS</p>
+            <h1 data-i18n="welcome">Un paso cada día.<br><em>日本語</em> para siempre.</h1>
+            <p class="muted" data-i18n="heroText">Aprende a leer, escribir y recordar japonés con un método progresivo.</p>
+            <button class="primary" data-go="kana" data-i18n="startKana">Empezar con kana →</button>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="big-kanji">学</div><div class="art-caption">MANABU · APRENDER</div></div>
+        </div>
+        <div class="section-head"><div><p class="eyebrow" data-i18n="overview">RESUMEN</p><h2 data-i18n="dailyProgress">Tu progreso</h2></div><span class="date-pill" id="today"></span></div>
+        <div class="stats">
+          <article class="stat"><span data-i18n="cardsSeen">Tarjetas vistas</span><strong id="cardsSeen">0</strong><small data-i18n="allTime">En total</small></article>
+          <article class="stat"><span data-i18n="known">Dominadas</span><strong id="knownCount">0</strong><small data-i18n="selfRated">Autoevaluadas</small></article>
+          <article class="stat"><span data-i18n="streakDays">Racha actual</span><strong id="streakStat">0</strong><small data-i18n="days">días</small></article>
+        </div>
+        <div class="section-head"><div><p class="eyebrow" data-i18n="studyAreas">ÁREAS DE ESTUDIO</p><h2 data-i18n="continueLearning">Continúa aprendiendo</h2></div></div>
+        <div class="module-grid">
+          <button class="module-card" data-go="kana"><span class="module-icon pink">あ</span><b>Hiragana & Katakana</b><span data-i18n="kanaDesc">Los dos silabarios japoneses</span><span class="module-link" data-i18n="explore">Explorar →</span></button>
+          <button class="module-card" data-go="kanji"><span class="module-icon gold">漢</span><b>Kanji</b><span data-i18n="kanjiDesc">Significado, lectura y vocabulario</span><span class="module-link" data-i18n="explore">Explorar →</span></button>
+          <button class="module-card" data-go="write"><span class="module-icon blue">✎</span><b data-i18n="handwriting">Escritura manual</b><span data-i18n="writeDesc">Practica con el dedo</span><span class="module-link" data-i18n="practice">Practicar →</span></button>
+          <button class="module-card" data-go="review"><span class="module-icon green">▤</span><b data-i18n="smartReview">Repaso inteligente</b><span data-i18n="reviewDesc">Recuerda en el momento adecuado</span><span class="module-link" data-i18n="reviewNow">Repasar →</span></button>
+        </div>
+      </section>
+
+      <section id="kanaView" class="view hidden">
+        <p class="eyebrow">JAPANESE SCRIPTS</p><h1 data-i18n="kanaTitle">Aprende los kana</h1>
+        <p class="muted" data-i18n="kanaIntro">Explora los caracteres, escucha su nombre con la guía de lectura y practica su forma.</p>
+        <div class="tabs" role="tablist">
+          <button class="tab selected" data-script="hiragana">ひらがな · Hiragana</button>
+          <button class="tab" data-script="katakana">カタカナ · Katakana</button>
+        </div>
+        <div class="kana-legend"><span>● <span data-i18n="basic">Básicos</span></span><span>● <span data-i18n="voiced">Dakuten / Handakuten</span></span><span>● <span data-i18n="combo">Yōon</span></span></div>
+        <div id="kanaGrid" class="kana-grid"></div>
+        <p class="footnote" data-i18n="kanaFoot">Selecciona un carácter para abrir su ficha y practicarlo. La evaluación automática de trazos todavía no está incluida.</p>
+      </section>
+
+      <section id="kanjiView" class="view hidden">
+        <p class="eyebrow">KANJI PATH</p><h1 data-i18n="kanjiTitle">Primeros kanji</h1>
+        <p class="muted" data-i18n="kanjiIntro">Muestra inicial de contenido. La cobertura JLPT completa se incorporará y validará por etapas.</p>
+        <div class="filter-row"><span class="level-chip">JLPT N5 · DEMO</span><span class="muted" data-i18n="sampleSet">Conjunto de muestra</span></div>
+        <div id="kanjiGrid" class="kanji-grid"></div>
+      </section>
+
+      <section id="writeView" class="view hidden">
+        <p class="eyebrow" data-i18n="writingStudio">WRITING STUDIO</p><h1 data-i18n="writeTitle">Practica tu escritura</h1>
+        <p class="muted" data-i18n="writeIntro">Dibuja el carácter con el dedo o el ratón dentro del recuadro.</p>
+        <div class="write-layout">
+          <div class="write-panel">
+            <div class="write-toolbar"><label for="writeChar" data-i18n="character">Carácter</label><select id="writeChar"></select><button id="clearCanvas" class="ghost" data-i18n="clear">Borrar</button></div>
+            <div class="canvas-wrap"><canvas id="writingCanvas" width="600" height="600" aria-label="Área para practicar escritura"></canvas><div class="canvas-guide">十</div></div>
+            <div class="write-actions"><button class="primary" id="savePractice" data-i18n="markPractice">Marcar práctica completada</button></div>
+            <p class="footnote" data-i18n="writeDisclaimer">Esta versión guarda la práctica, pero no reconoce ni puntúa la corrección de los trazos.</p>
+          </div>
+          <div class="write-info"><div class="character-preview" id="previewChar">あ</div><h3 id="previewRomaji">a</h3><p class="muted" id="previewMeaning">Hiragana</p><div class="notice" data-i18n="strokeNotice">La guía de orden y dirección se añadirá con los datos vectoriales verificados.</div></div>
+        </div>
+      </section>
+
+      <section id="reviewView" class="view hidden">
+        <p class="eyebrow">SPACED REPETITION</p><h1 data-i18n="reviewTitle">Repaso inteligente</h1>
+        <p class="muted" data-i18n="reviewIntro">Practica el reconocimiento de kana. Las respuestas actualizan el intervalo de repaso.</p>
+        <div class="review-shell">
+          <div class="review-meta"><span id="reviewPosition">1 / 1</span><span id="dueLabel"></span></div>
+          <div class="flashcard" id="flashcard">
+            <span class="card-label" data-i18n="whatSound">¿Qué sonido representa?</span>
+            <div class="flash-char" id="flashChar">あ</div>
+            <div class="flash-answer hidden" id="flashAnswer">a</div>
+            <button class="primary" id="revealCard" data-i18n="reveal">Mostrar respuesta</button>
+          </div>
+          <div class="rating-row hidden" id="ratings">
+            <button class="rating again" data-rating="again"><b>×</b><span data-i18n="again">Otra vez</span></button>
+            <button class="rating hard" data-rating="hard"><b>!</b><span data-i18n="hard">Difícil</span></button>
+            <button class="rating good" data-rating="good"><b>✓</b><span data-i18n="good">Bien</span></button>
+            <button class="rating easy" data-rating="easy"><b>★</b><span data-i18n="easy">Fácil</span></button>
+          </div>
+          <p class="footnote" id="reviewEmpty"></p>
+        </div>
+      </section>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
